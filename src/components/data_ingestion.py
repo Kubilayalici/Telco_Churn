@@ -1,48 +1,24 @@
-import os
-import sys
-from src.exception import CustomException
-from src.logger import logging
-import pandas as pd 
+from pathlib import Path
+
+import pandas as pd
 from sklearn.model_selection import train_test_split
-from src.components.data_transformation import (DataTransformation, DataTransformationConfig)
 
-from dataclasses import dataclass
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "notebook" / "data" / "Telco-Customer-Churn.csv"
+MODEL = ROOT / "artifacts" / "churn.joblib"
 
-@dataclass
-class DataIngestionConfig:
-    train_data_path: str = os.path.join('artifacts', 'train.csv')
-    test_data_path: str = os.path.join('artifacts', 'test.csv')
-    raw_data_path: str = os.path.join('artifacts', 'raw.csv')
 
-class DataIngestion:
-    def __init__(self):
-        self.ingestion_config = DataIngestionConfig()
+def load_data(path=DATA):
+    df = pd.read_csv(path)
+    if df.customerID.isna().any() or not df.customerID.is_unique:
+        raise ValueError("Expected one row per customer")
+    if not df.Churn.isin(["Yes", "No"]).all():
+        raise ValueError("Unexpected churn label")
+    df["TotalCharges"] = pd.to_numeric(
+        df.TotalCharges.replace(r"^\s*$", float("nan"), regex=True), errors="raise"
+    )
+    return df.drop(columns=["customerID", "Churn"]), df.Churn.eq("Yes").astype(int)
 
-    def initiate_data_ingestion(self):
-        logging.info("Data Ingestion method starts")
-        try:
-            df = pd.read_csv('notebook/data/Telco-Customer-Churn.csv')
-            logging.info("Dataset read as pandas DataFrame")
 
-            os.makedirs(os.path.dirname(self.ingestion_config.train_data_path), exist_ok=True)
-
-            df.to_csv(self.ingestion_config.raw_data_path, index=False, header=True)
-            logging.info("Raw data saved")
-
-            train_set, test_set = train_test_split(df, test_size=0.2, random_state=42)
-            train_set.to_csv(self.ingestion_config.train_data_path, index=False, header=True)
-            test_set.to_csv(self.ingestion_config.test_data_path, index=False, header=True)
-
-            logging.info("Train and Test data saved")
-            return self.ingestion_config.train_data_path, self.ingestion_config.test_data_path
-
-        except Exception as e:
-            raise CustomException(e, sys)
-        
-if __name__ == "__main__":
-    obj = DataIngestion()
-    train_data, test_data = obj.initiate_data_ingestion()
-    data_transformation = DataTransformation()
-    data_transformation.initiate_data_transformation(train_data,test_data)
-    print(f"Train data saved at: {train_data}")
-    print(f"Test data saved at: {test_data}")
+def split_data(X, y):
+    return train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)
