@@ -2,6 +2,10 @@
     # Şirketi terk edecek müşterileri tahmin edebilecek bir makine öğrenmesi modeli geliştirmek
 
 # Gerekli Kütüphaneler
+from pathlib import Path
+import sys
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 import pandas as pd
 import numpy as np
 import seaborn as sns
@@ -14,7 +18,7 @@ from src.utils import DataFrameUtils
 
 # Veri Yükleme
 def load_data():
-    df = pd.read_csv(r"notebook\data\Telco-Customer-Churn.csv")
+    df = pd.read_csv(ROOT / "notebook" / "data" / "Telco-Customer-Churn.csv")
     return df
 
 
@@ -42,6 +46,7 @@ def cat_summary(dataframe, col_name, plot=False):
     if plot:
         sns.countplot(x=dataframe[col_name], data=dataframe)
         plt.show()
+        plt.close()
 
 for col in cat_cols:
     cat_summary(df, col, plot=True)
@@ -57,9 +62,12 @@ def target_summary_with_cat(dataframe, target, categorical_col, plot=False):
         sns.barplot(x=categorical_col, y=target, data=dataframe)
         plt.title(f"{categorical_col} vs {target}")
         plt.show()
+        plt.close()
 
 df["Churn"].head()
 for col in cat_cols:
+    if col == "Churn":
+        continue
     target_summary_with_cat(df, "Churn", col, plot=True)
 
 # Sayısal Değişkenlerin Analizi
@@ -74,6 +82,7 @@ def num_summary(dataframe, numerical_col, plot=False):
         sns.histplot(dataframe[numerical_col], kde=True)
         plt.title(f"Distribution of {numerical_col}")
         plt.show()
+        plt.close()
 
 for col in num_cols:
     num_summary(df, col, plot=True)
@@ -90,6 +99,7 @@ def target_summary_with_num(dataframe, target, numerical_col, plot=False):
         sns.boxplot(x=target, y=numerical_col, data=dataframe)
         plt.title(f"{numerical_col} vs {target}")
         plt.show()
+        plt.close()
     else:
         plt.figure(figsize=(10, 6))
         
@@ -109,6 +119,7 @@ def corr_analysis(dataframe,numerical_cols=None):
     sns.heatmap(corr, annot=True, fmt=".2f", cmap="coolwarm", square=True)
     plt.title("Correlation Matrix")
     plt.show()
+    plt.close()
 
 corr_analysis(df, numerical_cols=num_cols)
 
@@ -128,6 +139,7 @@ def high_correlated_cols(dataframe, numerical_columns, plot=False, corr_th=0.80)
         sns.heatmap(corr, annot=True, cmap="coolwarm", fmt=".2f")
         plt.title("Correlation Matrix")
         plt.show()
+        plt.close()
     return drop_list
 
 drop_list = high_correlated_cols(df, numerical_columns=num_cols, plot=True)
@@ -136,6 +148,7 @@ df = df.drop(drop_list, axis=1)
 
 num_cols = [col for col in num_cols if col not in drop_list]
 _ = high_correlated_cols(df, numerical_columns=num_cols, plot=True)
+
 
 
 

@@ -1,6 +1,18 @@
-# Telco Müşteri Terk (Churn) Projesi
+# Telco müşteri kaybı analizi
 
-Telco veri seti üzerinde uçtan uca terk (churn) analizi ve modelleme.
+7.043 müşterinin 1.869’u ayrılmış (%26,54). Aylık sözleşmeli ve abonelik süresi en fazla 12 ay olan müşteriler, tüm ayrılanların %54,8’ini oluşturuyor (1.024 / 1.869).
+
+| Sözleşme | Müşteri | Ayrılan | Ayrılma oranı |
+|---|---:|---:|---:|
+| Aylık | 3.875 | 1.655 | %42,71 |
+| Bir yıllık | 1.473 | 166 | %11,27 |
+| İki yıllık | 1.695 | 48 | %2,83 |
+
+[Analiz defterini aç](notebook/churn_eda.ipynb) · [Veri dosyası](notebook/data/Telco-Customer-Churn.csv)
+
+Defteri Jupyter ile açıp tüm hücreleri sırayla çalıştırın. Analiz için pandas ve matplotlib yeterli. Kimlik tekilliği, eksik toplam ücretler ve grup toplamları kontrol edilir. Oranlar bu veri setini betimler. Sözleşmenin nedensel etkisini veya model başarısını ölçmez.
+
+## Proje bileşenleri
 
 - Yeniden kullanılabilir EDA yardımcıları: `src/utils.DataFrameUtils`
 - Temiz ön işleme (ColumnTransformer) ve model seçimi (GridSearch)
