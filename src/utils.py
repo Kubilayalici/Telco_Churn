@@ -24,8 +24,8 @@ class DataFrameUtils:
         - num_cols: numeric dtype columns excluding those treated as categorical (num_but_cat)
         """
         df = self.dataframe
-        categorical_cols = [col for col in df.columns if df[col].dtypes == 'O']
-        numerical_cols = [col for col in df.columns if df[col].dtypes != 'O']
+        categorical_cols = [col for col in df.columns if not pd.api.types.is_numeric_dtype(df[col])]
+        numerical_cols = [col for col in df.columns if pd.api.types.is_numeric_dtype(df[col])]
 
         num_but_cat = [col for col in numerical_cols if df[col].nunique() < cat_th]
         cat_but_car = [col for col in categorical_cols if df[col].nunique() > car_th]
